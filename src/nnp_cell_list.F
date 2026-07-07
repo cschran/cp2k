@@ -112,10 +112,12 @@ CONTAINS
 
          IF (rebuild) THEN
             CALL nnp_build_cell_list_cache(cache, cell, exact_cutoff, list_cutoff, skin)
-         ELSE IF (skin > 0.0_dp .AND. cache%initialized) THEN
-            ! On skin reuse the bin geometry is frozen, but the head/next chain
-            ! is rebinned from current positions so the walk still finds every
-            ! in-cutoff pair.
+         ELSE IF (cache%initialized) THEN
+            ! Rebin from current positions so nnp_compute_neighbors_cell_list
+            ! finds every in-cutoff pair after atomic displacements.
+            ! With skin > 0 the bin geometry is frozen between full rebuilds;
+            ! with skin == 0 a full rebuild is not triggered by displacements,
+            ! so a rebin here is the only update that keeps chains current.
             CALL nnp_cell_list_rebin_chain(cache)
          END IF
       END ASSOCIATE
